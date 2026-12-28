@@ -1,10 +1,54 @@
+<div align="center">
+
+<img src="apps/web/public/favicon.svg" width="72" alt="" />
+
 # AdLedger
 
 A small CRM for ad agencies: campaigns, clients and every dollar spent or earned, in one place.
 
-**[Open the demo](https://adledger.andreus0212.workers.dev)**
-
 [![CI](https://github.com/skiwqv/AdLeader/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/skiwqv/AdLeader/actions/workflows/ci.yml)
+![Vue 3](https://img.shields.io/badge/Vue_3-222f40?logo=vuedotjs)
+![TypeScript](https://img.shields.io/badge/TypeScript-222f40?logo=typescript)
+![Hono](https://img.shields.io/badge/Hono-222f40?logo=hono)
+![Cloudflare Workers](https://img.shields.io/badge/Cloudflare_Workers_+_D1-222f40?logo=cloudflare)
+
+### [Open the live demo](https://adledger.andreus0212.workers.dev)
+
+No sign-up: the login page has a button for each role.
+
+</div>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/dashboard-dark.png" />
+  <img src="docs/screenshots/dashboard-light.png" alt="Dashboard with revenue, spend, ROI and charts" />
+</picture>
+
+## What it does
+
+- **Dashboard** for any period, compared with the one before it
+- **21,000 transactions** with search, filters, totals and CSV export; every view is a link you can share
+- **Tables you can adjust**: resize, reorder and hide columns, and the choice is remembered
+- **Campaigns** with budget pacing: the app warns when money runs out faster than time
+- **Two roles**: an admin edits, a viewer only looks, and the server enforces it
+- **Light and dark themes**, three display currencies, quick search on <kbd>Ctrl</kbd> <kbd>K</kbd>, full keyboard control
+
+## Screenshots
+
+**Transactions.** Filters live in the URL, and totals cover the whole filter, not just the page.
+
+![Transactions filtered by channel and amount](docs/screenshots/transactions.png)
+
+|                             Campaigns                             |                           Clients                           |
+| :---------------------------------------------------------------: | :---------------------------------------------------------: |
+| ![List of campaigns with budgets](docs/screenshots/campaigns.png) |      ![List of clients](docs/screenshots/clients.png)       |
+|                         **One campaign**                          |                         **Editing**                         |
+|  ![Campaign with its spend chart](docs/screenshots/campaign.png)  | ![Form with a calendar](docs/screenshots/campaign-form.png) |
+
+<p align="center">
+  <img src="docs/screenshots/phone-dashboard.png" width="30%" alt="Dashboard on a phone" />
+  <img src="docs/screenshots/phone-transactions.png" width="30%" alt="Transactions on a phone" />
+  <img src="docs/screenshots/phone-campaign.png" width="30%" alt="Campaign on a phone, dark theme" />
+</p>
 
 ## Demo accounts
 
@@ -13,7 +57,7 @@ A small CRM for ad agencies: campaigns, clients and every dollar spent or earned
 | Admin  | admin@adledger.demo  | Everything                                   |
 | Viewer | viewer@adledger.demo | Look, filter and export; no forms or buttons |
 
-The login page has a button for each, so there is no password to type.
+The demo data is put back every night, so feel free to change anything.
 
 ## Run it
 
@@ -42,6 +86,16 @@ Reka UI, Tailwind 4, Chart.js.
 
 **Tests:** Vitest, Playwright.
 
+```mermaid
+flowchart LR
+  browser["Browser<br/>Vue, TanStack Query, Pinia"] -->|"/api, session cookie"| worker["Cloudflare Worker<br/>Hono"]
+  worker -->|Drizzle| d1[("D1<br/>SQLite")]
+  worker -->|everything else| assets["Built web app"]
+  schemas["packages/schemas<br/>Zod"] -.-> browser
+  schemas -.-> worker
+  cron(["Every night"]) -->|resets the demo data| worker
+```
+
 ```
 packages/schemas   Zod schemas, types and money rules, shared by the app and the API
 packages/demo      demo data, and the API's behaviour in plain JavaScript over arrays
@@ -58,6 +112,7 @@ apps/web/src
   mocks            the in-browser API
 e2e                Playwright scenarios
 design             the approved static prototype
+docs               pictures for this page
 ```
 
 A feature may import from `shared`, never the other way round; ESLint checks this.
@@ -96,6 +151,12 @@ pnpm test:e2e   # builds the app and runs it in a browser against the Worker and
 Playwright needs a browser once: `pnpm exec playwright install chromium`. To use an installed one instead, set
 `PW_CHANNEL` to `chrome` or `msedge`.
 
+| What               | How many | Covers                                                             |
+| ------------------ | -------: | ------------------------------------------------------------------ |
+| Unit and component |       60 | formatting, money rules, URL filters, forms, access, screen states |
+| API on a real D1   |       66 | sign-in, roles, writes, every query against the reference version  |
+| End to end         |        8 | main scenarios in a browser, also on the live site after a deploy  |
+
 A pre-commit hook lints and formats staged files. CI runs everything on every pull request and every push to `main`.
 
 `E2E_BASE_URL=<address> pnpm test:e2e` runs the browser tests against a deployed site.
@@ -111,8 +172,7 @@ _D1: Edit_.
 <details>
 <summary>Setting it up in another Cloudflare account</summary>
 
-Put your `account_id` into `apps/api/wrangler.jsonc`, change the site address in `.github/workflows/ci.yml`, `apps/web/.env`, `robots.txt` and `sitemap.xml`, then run
-from `apps/api`:
+Put your `account_id` into `apps/api/wrangler.jsonc`, change the site address in `.github/workflows/ci.yml`, `apps/web/.env`, `robots.txt` and `sitemap.xml`, then run from `apps/api`:
 
 ```sh
 pnpm wrangler login
