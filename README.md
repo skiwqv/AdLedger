@@ -6,7 +6,7 @@
 
 A small CRM for ad agencies: campaigns, clients and every dollar spent or earned, in one place.
 
-[![CI](https://github.com/skiwqv/AdLeader/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/skiwqv/AdLeader/actions/workflows/ci.yml)
+[![CI](https://github.com/skiwqv/AdLedger/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/skiwqv/AdLedger/actions/workflows/ci.yml)
 ![Vue 3](https://img.shields.io/badge/Vue_3-222f40?logo=vuedotjs)
 ![TypeScript](https://img.shields.io/badge/TypeScript-222f40?logo=typescript)
 ![Hono](https://img.shields.io/badge/Hono-222f40?logo=hono)
@@ -87,7 +87,7 @@ Reka UI, Tailwind 4, Chart.js.
 **Tests:** Vitest, Playwright.
 
 ```mermaid
-flowchart LR
+flowchart TB
   browser["Browser<br/>Vue, TanStack Query, Pinia"] -->|"/api, session cookie"| worker["Cloudflare Worker<br/>Hono"]
   worker -->|Drizzle| d1[("D1<br/>SQLite")]
   worker -->|everything else| assets["Built web app"]
